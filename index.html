@@ -1,87 +1,360 @@
-<div style="background:#f0f0f0; padding:30px 10px; text-align:center"><h1 style="margin-left:0; margin-right:0">BH8GEF</h1>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BH8GEF | Amateur Radio Station</title>
+<style>
+  :root {
+    --bg: #0b0f1a;
+    --bg-soft: #111827;
+    --card: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.1);
+    --accent: #22d3ee;
+    --accent2: #a78bfa;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --text: #e5e7eb;
+    --muted: #9ca3af;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    line-height:1.7;
+    overflow-x:hidden;
+  }
+  /* 背景动效 */
+  .bg-grid {
+    position:fixed; inset:0; z-index:-2;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(34,211,238,0.15), transparent 40%),
+      radial-gradient(circle at 80% 30%, rgba(167,139,250,0.15), transparent 40%),
+      radial-gradient(circle at 50% 90%, rgba(52,211,153,0.12), transparent 45%);
+  }
+  .bg-grid::after {
+    content:""; position:absolute; inset:0;
+    background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  }
+  /* 顶部导航 */
+  nav {
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 6vw;
+    background:rgba(11,15,26,0.75);
+    backdrop-filter: blur(12px);
+    border-bottom:1px solid var(--border);
+  }
+  nav .logo {
+    font-weight:800; letter-spacing:1px;
+    background:linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    font-size:1.2rem;
+  }
+  nav .links a {
+    color:var(--muted); text-decoration:none; margin-left:24px; font-size:0.95rem;
+    transition:color .2s;
+  }
+  nav .links a:hover { color:var(--accent); }
+  /* Hero */
+  .hero {
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:120px 20px 80px;
+    position:relative;
+  }
+  .badge {
+    display:inline-flex; align-items:center; gap:8px;
+    padding:6px 16px; border-radius:999px;
+    border:1px solid var(--border);
+    background:var(--card);
+    color:var(--green);
+    font-size:0.85rem; letter-spacing:1px;
+    animation: fadeUp 1s ease both;
+  }
+  .badge .dot {
+    width:8px; height:8px; border-radius:50%;
+    background:var(--green);
+    animation: pulse 1.6s infinite;
+  }
+  h1.callsign {
+    font-size:clamp(4rem, 14vw, 9rem);
+    font-weight:900; letter-spacing:6px; line-height:1.1;
+    margin:24px 0 8px;
+    background:linear-gradient(120deg, #22d3ee, #a78bfa, #f472b6);
+    background-size:200% auto;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation: gradientShift 5s ease infinite, fadeUp 1s .1s ease both;
+  }
+  .hero .subtitle {
+    color:var(--accent); font-size:1.05rem; letter-spacing:4px; font-weight:600;
+    animation: fadeUp 1s .2s ease both;
+  }
+  .hero .zone {
+    color:var(--muted); margin-top:12px; font-size:0.95rem;
+    animation: fadeUp 1s .3s ease both;
+  }
+  .hero .desc {
+    max-width:640px; margin-top:20px; color:var(--muted);
+    animation: fadeUp 1s .4s ease both;
+  }
+  .hero .scroll-hint {
+    position:absolute; bottom:36px; color:var(--muted); font-size:0.8rem;
+    animation: bounce 2s infinite;
+  }
+  /* 内容区 */
+  main { max-width:1000px; margin:0 auto; padding:60px 5%; }
+  section { margin-bottom:72px; }
+  h2.section-title {
+    font-size:1.6rem; font-weight:800; margin-bottom:8px;
+    display:flex; align-items:center; gap:12px;
+  }
+  h2.section-title::before {
+    content:""; width:10px; height:26px; border-radius:4px;
+    background:linear-gradient(180deg, var(--accent), var(--accent2));
+  }
+  h2.section-title span.sub {
+    font-size:0.75rem; color:var(--muted); font-weight:400; letter-spacing:2px;
+  }
+  .section-desc { color:var(--muted); margin-bottom:24px; font-size:0.95rem; }
+  .card {
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:28px;
+    margin-bottom:16px;
+    transition:transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+  }
+  .card:hover {
+    transform:translateY(-4px);
+    border-color:rgba(34,211,238,0.4);
+    box-shadow:0 12px 32px rgba(34,211,238,0.08);
+  }
+  .card p { margin-bottom:10px; }
+  .card p:last-child { margin-bottom:0; }
+  /* 兴趣标签 */
+  .tags { display:flex; flex-wrap:wrap; gap:12px; }
+  .tag {
+    padding:10px 18px; border-radius:12px;
+    border:1px solid var(--border); background:var(--card);
+    font-size:0.95rem; transition:all .2s; cursor:default;
+  }
+  .tag:hover { border-color:var(--accent); color:var(--accent); transform:scale(1.04); }
+  .tag small { display:block; color:var(--muted); font-size:0.78rem; }
+  /* 设备表格 */
+  table { width:100%; border-collapse:collapse; overflow:hidden; border-radius:12px; }
+  th, td { padding:14px 16px; text-align:left; font-size:0.95rem; }
+  thead th {
+    background:linear-gradient(135deg, rgba(34,211,238,0.15), rgba(167,139,250,0.15));
+    border-bottom:1px solid var(--border);
+    color:var(--accent); font-weight:700;
+  }
+  tbody tr { border-bottom:1px solid var(--border); transition:background .2s; }
+  tbody tr:last-child { border-bottom:none; }
+  tbody tr:hover { background:rgba(255,255,255,0.03); }
+  td:first-child { color:var(--accent2); font-weight:600; white-space:nowrap; }
+  /* 频率卡片 */
+  .freq-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:16px; }
+  .freq-card {
+    background:var(--card); border:1px solid var(--border); border-radius:14px;
+    padding:22px; text-align:center; transition:all .25s;
+  }
+  .freq-card:hover { transform:translateY(-4px); border-color:var(--accent2); }
+  .freq-card .label { color:var(--muted); font-size:0.85rem; margin-bottom:8px; }
+  .freq-card .value {
+    font-size:1.5rem; font-weight:800; font-variant-numeric:tabular-nums;
+    color:var(--amber); letter-spacing:1px;
+  }
+  .freq-card .note { color:var(--muted); font-size:0.8rem; margin-top:4px; }
+  /* 联系方式 */
+  .contact-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:16px; }
+  .contact-item {
+    background:var(--card); border:1px solid var(--border); border-radius:14px;
+    padding:20px 22px; display:flex; align-items:center; gap:14px;
+    transition:all .25s; text-decoration:none; color:var(--text);
+  }
+  .contact-item:hover { transform:translateY(-3px); border-color:var(--accent); }
+  .contact-item .icon {
+    width:42px; height:42px; border-radius:12px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.3rem;
+    background:linear-gradient(135deg, rgba(34,211,238,0.2), rgba(167,139,250,0.2));
+  }
+  .contact-item .label { color:var(--muted); font-size:0.8rem; }
+  .contact-item .val { font-weight:700; word-break:break-all; }
+  /* 相册 */
+  .gallery { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px,1fr)); gap:24px; }
+  .gallery-item {
+    border-radius:16px; overflow:hidden;
+    border:1px solid var(--border); background:var(--card);
+    transition:transform .3s ease, box-shadow .3s ease;
+  }
+  .gallery-item:hover { transform:translateY(-6px) scale(1.01); box-shadow:0 16px 40px rgba(0,0,0,0.4); }
+  .gallery-item img { width:100%; aspect-ratio:4/3; object-fit:cover; display:block; transition:transform .5s ease; }
+  .gallery-item:hover img { transform:scale(1.06); }
+  .gallery-item .caption {
+    padding:12px 16px; font-size:0.9rem; color:var(--muted); text-align:center;
+  }
+  /* 页脚 */
+  footer {
+    text-align:center; padding:28px; color:var(--muted); font-size:0.85rem;
+    border-top:1px solid var(--border);
+    background:rgba(0,0,0,0.3);
+  }
+  footer .grid { color:var(--green); font-weight:700; }
+  /* 动画 */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(24px);} to { opacity:1; transform:none;} }
+  @keyframes pulse { 0%,100% { opacity:1; box-shadow:0 0 0 0 rgba(52,211,153,0.5);} 50% { opacity:.5; box-shadow:0 0 0 6px rgba(52,211,153,0);} }
+  @keyframes gradientShift { 0%{background-position:0% 50%;} 50%{background-position:100% 50%;} 100%{background-position:0% 50%;} }
+  @keyframes bounce { 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(8px);} }
+  .reveal { opacity:0; transform:translateY(30px); transition:all .7s ease; }
+  .reveal.visible { opacity:1; transform:none; }
+  @media (max-width:640px){
+    nav .links a { margin-left:14px; font-size:0.85rem; }
+    nav .links a.hide-sm { display:none; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
 
-<p><strong>CLASS B OPERATOR</strong> | CQ Zone 24 | ITU Zone 44</p>
+<nav>
+  <span class="logo">BH8GEF</span>
+  <div class="links">
+    <a href="#about">关于我</a>
+    <a href="#interests">兴趣</a>
+    <a href="#equipment">设备</a>
+    <a href="#qsl">QSL</a>
+    <a href="#contact">联系</a>
+    <a href="#gallery" class="hide-sm">相册</a>
+  </div>
+</nav>
 
-<p>来自中国重庆的业余无线电爱好者<br />
-<em>Amateur radio enthusiast from Chongqing, China</em></p>
-</div>
+<header class="hero">
+  <span class="badge"><span class="dot"></span> ON THE AIR</span>
+  <h1 class="callsign">BH8GEF</h1>
+  <p class="subtitle">CLASS B OPERATOR</p>
+  <p class="zone">CQ Zone 24 &nbsp;|&nbsp; ITU Zone 44</p>
+  <p class="desc">来自中国重庆的业余无线电爱好者<br>
+    <em>Amateur radio enthusiast from Chongqing, China</em></p>
+  <div class="scroll-hint">▼ SCROLL</div>
+</header>
 
-<div style="margin-bottom:0; margin-left:auto; margin-right:auto; margin-top:0; max-width:1100px; padding:0 5%">
-<h3 style="margin-left:0; margin-right:0">关于我 <span style="font-size:0.7em; color:#888; font-weight:normal">| About Me</span></h3>
+<main>
+  <section id="about" class="reveal">
+    <h2 class="section-title">关于我 <span class="sub">ABOUT ME</span></h2>
+    <div class="card">
+      <p>大家好！我是 <strong>BH8GEF</strong>。<br><em>Hello everyone! I am BH8GEF.</em></p>
+      <p>持证 2 年，B 类操作员。喜欢探索无线电与计算机技术的结合。<br>
+      <em>Licensed for 2 years, Class B operator. I enjoy exploring the intersection of radio and computer technology.</em></p>
+      <p>期待在空中与您相遇！<span style="color:var(--amber)">73!</span><br><em>Looking forward to meeting you on the air! 73!</em></p>
+    </div>
+  </section>
 
-<p>大家好！我是 <strong>BH8GEF</strong>。<br />
-<em>Hello everyone! I am <strong>BH8GEF</strong>.</em></p>
+  <section id="interests" class="reveal">
+    <h2 class="section-title">兴趣领域 <span class="sub">AREAS OF INTEREST</span></h2>
+    <p class="section-desc">I enjoy exploring the intersection of radio and computer technology.</p>
+    <div class="tags">
+      <div class="tag">FT8 / FT4 数字模式 <small>Digital Modes</small></div>
+      <div class="tag">短波 DX 远程通联 <small>HF &amp; DXing</small></div>
+      <div class="tag">SDR 软件无线电 <small>RTL-SDR</small></div>
+      <div class="tag">卫星通信 <small>V/UHF Satellite Tracking</small></div>
+    </div>
+  </section>
 
-<p>持证 2 年，B 类操作员。喜欢探索无线电与计算机技术的结合。<br />
-<em>Licensed for 2 years, Class B operator. I enjoy exploring the intersection of radio and computer technology.</em></p>
+  <section id="equipment" class="reveal">
+    <h2 class="section-title">电台设备 <span class="sub">STATION EQUIPMENT</span></h2>
+    <div class="card" style="padding:0; overflow:hidden;">
+      <table>
+        <thead>
+          <tr><th>类型 / Type</th><th>型号 / 描述 · Model</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>HF 电台</td><td>ICOM IC-718</td></tr>
+          <tr><td>手持电台</td><td>Quansheng UV-K6</td></tr>
+          <tr><td>天线系统</td><td>20m 端馈 (EFHW) / Diamond NL770H / 自制麦克森八木 <em>(20m EFHW / Diamond NL770H / Homebrew Moxon Yagi)</em></td></tr>
+          <tr><td>其他配件</td><td>NanoVNA-F / RTL-SDR V4 / ICOM PS-30 电源 <em>(PS-30 power supply)</em></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-<p>期待在空中与您相遇！73!<br />
-<em>Looking forward to meeting you on the air! 73!</em></p>
+  <section id="qsl" class="reveal">
+    <h2 class="section-title">QSL 方式 <span class="sub">QSL METHODS</span></h2>
+    <div class="card">
+      <p><strong style="color:var(--accent)">实体卡片 / Bureau · Direct</strong><br>
+      非常欢迎交换，收到必回。由于卡片短缺，暂时不受理 FT8 卡片（QO-100 除外）。请邮件索取地址，回赠卡片。<br>
+      <em>Cards are very welcome and will be answered. Due to a shortage of cards, I currently do not accept FT8 cards (except QO-100). Please email for my address.</em></p>
+      <p style="margin-top:12px"><strong style="color:var(--amber)">国际邮资 / Outside China</strong>：中国（包含港澳台）以外，需提供 SASE 和 IRC 或足额邮资。<br>
+      <em>Outside China (including Hong Kong, Macau and Taiwan), an SASE plus IRC or sufficient postage is required.</em></p>
+    </div>
+    <div class="card">
+      <p><strong style="color:var(--accent2)">电子渠道 / Electronic</strong><br>
+      eQSL (自动上传) / QRZ.com / LoTW<br>
+      <em>eQSL (automatic upload) / QRZ.com / LoTW</em></p>
+    </div>
+  </section>
 
-<h3 style="margin-left:0; margin-right:0">兴趣领域 <span style="font-size:0.7em; color:#888; font-weight:normal">| Areas of Interest</span></h3>
+  <section id="contact" class="reveal">
+    <h2 class="section-title">守听频率 &amp; 联系方式 <span class="sub">CONTACT</span></h2>
+    <div class="freq-grid" style="margin-bottom:24px;">
+      <div class="freq-card">
+        <div class="label">VHF 守听</div>
+        <div class="value">145.670 MHz</div>
+        <div class="note">VHF Monitoring</div>
+      </div>
+      <div class="freq-card">
+        <div class="label">HF 守听</div>
+        <div class="value">14.270 MHz</div>
+        <div class="note">HF Monitoring</div>
+      </div>
+    </div>
+    <div class="contact-grid">
+      <a class="contact-item" href="mailto:bh8gef@163.com">
+        <div class="icon">✉</div>
+        <div><div class="label">Email</div><div class="val">bh8gef@163.com</div></div>
+      </a>
+      <div class="contact-item" style="cursor:default">
+        <div class="icon">💬</div>
+        <div><div class="label">WeChat</div><div class="val">BH8GEF</div></div>
+      </div>
+      <div class="contact-item" style="cursor:default">
+        <div class="icon">📡</div>
+        <div><div class="label">Grid Square</div><div class="val">OL39FL</div></div>
+      </div>
+    </div>
+  </section>
 
-<ul>
-	<li>FT8 / FT4 数字通信模式 <em>(FT8 / FT4 digital modes)</em></li>
-	<li>短波通信与 DX 远程通联 <em>(HF communication &amp; DXing)</em></li>
-	<li>SDR 软件无线电 (RTL-SDR) <em>(Software Defined Radio)</em></li>
-	<li>卫星通信 (UV段追踪) <em>(Satellite communication - V/UHF tracking)</em></li>
-</ul>
+  <section id="gallery" class="reveal">
+    <h2 class="section-title">电台相册 <span class="sub">STATION GALLERY</span></h2>
+    <div class="gallery">
+      <div class="gallery-item">
+        <img alt="天线系统" src="https://images.unsplash.com/photo-1581091226033-d5c48150dbaa?auto=format&amp;fit=crop&amp;w=800&amp;q=80">
+        <div class="caption">天线系统 | Antenna System</div>
+      </div>
+      <div class="gallery-item">
+        <img alt="电台设备" src="https://images.unsplash.com/photo-1606768666853-403c90a981ad?auto=format&amp;fit=crop&amp;w=800&amp;q=80">
+        <div class="caption">电台设备 | Station Equipment</div>
+      </div>
+    </div>
+  </section>
+</main>
 
-<h3 style="margin-left:0; margin-right:0">电台设备 <span style="font-size:0.7em; color:#888; font-weight:normal">| Station Equipment</span></h3>
+<footer>
+  &copy; 2026 BH8GEF &nbsp;|&nbsp; Grid: <span class="grid">OL39FL</span>
+</footer>
 
-<table cellspacing="0" style="border-collapse:collapse; margin:20px 0; width:100%">
-	<tbody>
-		<tr style="background:#eeeeee">
-			<th>类型 / Type</th>
-			<th>型号 / 描述 · Model / Description</th>
-		</tr>
-		<tr>
-			<td style="border-color:#cccccc; border-style:solid; border-width:1px; padding:10px">HF 电台 <em>(HF Rig)</em></td>
-			<td style="border-color:#cccccc; border-style:solid; border-width:1px; padding:10px">ICOM IC-718</td>
-		</tr>
-		<tr>
-			<td style="border-color:#cccccc; border-style:solid; border-width:1px; padding:10px">手持电台 <em>(Handheld)</em></td>
-			<td style="border-color:#cccccc; border-style:solid; border-width:1px; padding:10px">Quansheng UV-K6</td>
-		</tr>
-		<tr>
-			<td style="border-color:#cccccc; border-style:solid; border-width:1px; padding:10px">天线系统 <em>(Antennas)</em></td>
-			<td style="border-color:#cccccc; border-style:solid; border-width:1px; padding:10px">20m 端馈 (EFHW) / Diamond NL770H / 自制麦克森八木 <em>(20m EFHW / Diamond NL770H / Homebrew Moxon Yagi)</em></td>
-		</tr>
-		<tr>
-			<td style="border-color:#cccccc; border-style:solid; border-width:1px; padding:10px">其他配件 <em>(Accessories)</em></td>
-			<td style="border-color:#cccccc; border-style:solid; border-width:1px; padding:10px">NanoVNA-F / RTL-SDR V4 / ICOM PS-30 电源 <em>(ICOM PS-30 power supply)</em></td>
-		</tr>
-	</tbody>
-</table>
-
-<h3 style="margin-left:0; margin-right:0">QSL 方式 <span style="font-size:0.7em; color:#888; font-weight:normal">| QSL Methods</span></h3>
-
-<p><strong>实体卡片</strong>：非常欢迎交换，收到必回(由于卡片短缺，暂时不受理FT8卡片,QO-100除外)。请邮件索取地址，回赠卡片。中国（包含港澳台）以外，需提供 SASE 和 IRC 或足额邮资。<br />
-<em><strong>Bureau / Direct</strong>: Cards are very welcome and will be answered. Due to a shortage of cards, I currently do not accept FT8 cards (except QO-100). Please email for my address. Outside China (including Hong Kong, Macau and Taiwan), an SASE plus IRC or sufficient postage is required.</em></p>
-
-<p><strong>电子渠道</strong>：eQSL (自动上传) / QRZ.com / LoTW<br />
-<em><strong>Electronic</strong>: eQSL (automatic upload) / QRZ.com / LoTW</em></p>
-
-<h3 style="margin-left:0; margin-right:0">守听频率 &amp; 联系方式 <span style="font-size:0.7em; color:#888; font-weight:normal">| Monitoring Frequencies &amp; Contact</span></h3>
-
-<p><strong>守听频率</strong>：145.670 MHz (VHF) / 14.270 MHz (HF)<br />
-<em><strong>Frequencies</strong>: 145.670 MHz (VHF) / 14.270 MHz (HF)</em></p>
-
-<p><strong>Email</strong>：bh8gef@163.com</p>
-
-<p><strong>WeChat</strong>：BH8GEF</p>
-
-<h3 style="margin-left:0; margin-right:0">电台相册 <span style="font-size:0.7em; color:#888; font-weight:normal">| Station Gallery</span></h3>
-
-<div style="display:flex; flex-wrap:wrap; gap:20px; justify-content:center; margin-bottom:40px; margin-left:0; margin-right:0; margin-top:20px">
-<div style="flex:1 1 320px; max-width:420px; text-align:center"><img alt="天线系统" src="https://images.unsplash.com/photo-1581091226033-d5c48150dbaa?auto=format&amp;fit=crop&amp;w=800&amp;q=80" style="border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.1); width:100%" />
-<div style="color:#555555; font-size:0.95rem; margin-top:8px">天线系统 <em>| Antenna System</em></div>
-</div>
-
-<div style="flex:1 1 320px; max-width:420px; text-align:center"><img alt="电台设备" src="https://images.unsplash.com/photo-1606768666853-403c90a981ad?auto=format&amp;fit=crop&amp;w=800&amp;q=80" style="border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.1); width:100%" />
-<div style="color:#555555; font-size:0.95rem; margin-top:8px">电台设备 <em>| Station Equipment</em></div>
-</div>
-</div>
-</div>
-
-<div style="background:#f8f8f8; border-top:1px solid #dddddd; color:#555555; font-size:0.9rem; padding:20px; text-align:center">&copy; 2026 BH8GEF | Grid: OL39FL</div>
+<script>
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
